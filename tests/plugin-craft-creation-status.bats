@@ -93,14 +93,14 @@ load creation-status-helpers
     [ "$( (eval "${action%% && *} && pwd") )" = "$ROOT" ]
 }
 
-@test "vendored, hooks unwired: next is toolkit, shell bash plugin-dev/install.sh" {
+@test "vendored, plugin not enabled: next is toolkit, shell plugin install" {
     mk_through_manifest
     add_toolkit_files
     add_justfile
     commit_all
     probe
     [ "$status" -eq 1 ]
-    assert_next toolkit shell "bash plugin-dev/install.sh"
+    assert_next toolkit shell "claude plugin install plugin-rig@ddaanet --scope project"
     [[ "$(next_field 4)" == "cd '$ROOT' && "* ]]
 }
 
@@ -115,58 +115,30 @@ load creation-status-helpers
     assert_next toolkit shell
 }
 
-@test "toolkit commands all under Stop: not wired, next is toolkit" {
+@test "plugin-rig@ddaanet not enabled: not wired, next is the plugin install" {
     mk_complete
-    jq '.hooks = {Stop: ([.hooks[][]] )}' "$ROOT/.claude/settings.json" \
-        > "$ROOT/.claude/settings.new"
-    mv "$ROOT/.claude/settings.new" "$ROOT/.claude/settings.json"
+    printf '{"enabledPlugins":{"plugin-rig@ddaanet":false}}\n' > "$ROOT/.claude/settings.json"
     commit_all
     probe
     [ "$status" -eq 1 ]
     assert_status missing toolkit
-    assert_next toolkit shell "bash plugin-dev/install.sh"
+    [[ "$output" == *"does not enable plugin-rig@ddaanet"* ]]
+    assert_next toolkit shell "claude plugin install plugin-rig@ddaanet --scope project"
 }
 
-@test "version-guard under SessionStart and session-start under PreToolUse: not wired" {
+@test "settings without enabledPlugins: not wired" {
     mk_complete
-    jq '.hooks as $h
-        | .hooks = {PreToolUse: [$h.PreToolUse[1], $h.SessionStart[0]],
-                    SessionStart: [$h.PreToolUse[0]]}' "$ROOT/.claude/settings.json" \
-        > "$ROOT/.claude/settings.new"
-    mv "$ROOT/.claude/settings.new" "$ROOT/.claude/settings.json"
+    printf '{"gitlore":{"enabled":true}}\n' > "$ROOT/.claude/settings.json"
     commit_all
     probe
     [ "$status" -eq 1 ]
     assert_status missing toolkit
 }
 
-@test "only version-guard moved to SessionStart: not wired" {
+@test "plugin-rig@ddaanet enabled beside other settings: wired" {
     mk_complete
-    jq '.hooks.SessionStart += [.hooks.PreToolUse[0]] | del(.hooks.PreToolUse[0])' \
-        "$ROOT/.claude/settings.json" > "$ROOT/.claude/settings.new"
-    mv "$ROOT/.claude/settings.new" "$ROOT/.claude/settings.json"
-    commit_all
-    probe
-    [ "$status" -eq 1 ]
-    assert_status missing toolkit
-}
-
-@test "a hook entry whose type is not command: not wired" {
-    mk_complete
-    jq '.hooks.SessionStart[0].hooks[0].type = "prompt"' "$ROOT/.claude/settings.json" \
-        > "$ROOT/.claude/settings.new"
-    mv "$ROOT/.claude/settings.new" "$ROOT/.claude/settings.json"
-    commit_all
-    probe
-    [ "$status" -eq 1 ]
-    assert_status missing toolkit
-}
-
-@test "toolkit commands under a rescoped matcher: still wired" {
-    mk_complete
-    jq '.hooks.PreToolUse[0].matcher = "Bash" | del(.hooks.SessionStart[0].matcher)' \
-        "$ROOT/.claude/settings.json" > "$ROOT/.claude/settings.new"
-    mv "$ROOT/.claude/settings.new" "$ROOT/.claude/settings.json"
+    printf '{"gitlore":{"enabled":true},"enabledPlugins":{"x@y":true,"plugin-rig@ddaanet":true}}\n' \
+        > "$ROOT/.claude/settings.json"
     commit_all
     probe
     [ "$status" -eq 0 ]

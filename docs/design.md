@@ -40,7 +40,7 @@ This document is a hub: it holds every conclusion, and `docs/references/` holds 
 
 **NFR-2 · Skill bodies are reachable in full at invocation.** This is the property recall could not provide and the whole reason the content left memory. *Done (prose)* — `skills/`.
 
-**NFR-3 · Release infrastructure is vendored, never hand-written.** Pinned to a `dist-` tag from `claude-plugin-dev` and never hand-edited. *Done* — `plugin-dev/`, pinned by `plugin-dev/version-guard.sh`.
+**NFR-3 · Release infrastructure is vendored, never hand-written.** Pinned to a `dist-` tag from `claude-plugin-dev` and never hand-edited. *Done* — `plugin-dev/`, pinned by the toolkit's version-guard hook.
 
 **NFR-4 · FR-7 is enforced mechanically rather than by review.** The failure is silent for the consumer and invisible to the author, so a reviewer catching it is not a control. *Done* — `scripts/check-skill-text.sh`, pinned by `just precommit`.
 
@@ -48,7 +48,7 @@ This document is a hub: it holds every conclusion, and `docs/references/` holds 
 
 A Claude Code plugin with no commands and no agents, and one hook: `hooks/hooks.json` registers a `PostToolUse` hook on `Bash` that runs `hooks/claude-version.sh`, with two helpers beside it, `running-version.sh` and `is-claude-version-call.sh`. Six skills under `skills/`, discovered from the plugin root; `hook-authoring` additionally carries `references/output-channels.md`, `references/input-and-harness.md`, `references/plugin-agent-containment.md` and `references/mods.md`, which its `SKILL.md` routes to by what a reader arrives holding; `skill-authoring` carries `references/bundled-scripts.md`, routed to the same way; `verifying-plugin-changes` carries `references/which-version-runs.md`, opened only to pin which plugin version a repo, session or transcript ran, `references/plugin-dir-edits.md` for edits under a loaded plugin root, and `references/loading-symptoms.md`, a symptom table for what fails to load; `plugin-creation` carries `references/install-and-config.md`; `session-transcripts` carries `references/entry-shapes.md`, `references/locating.md` and `references/reader-guards.md` behind a symptom-table hub. `bin/plugin-craft-creation-status` is the `plugin-creation` skill's probe, a bash entry point that sources `lib/creation-status-readers.sh`, found from the script's own location through any symlinks; `dist.include` ships `bin`, `lib` and `hooks`.
 
-`plugin-dev/` is the `claude-plugin-dev` toolkit, vendored by `git subtree` at a `dist-vX.Y.Z` tag. It supplies `just release`, `resume-release`, `check-version` and `update-plugin-dev` through `release.just`, and a `PreToolUse(Write|Edit)` version-guard hook wired into `.claude/settings.json`. The directory is generated content: changes go to the toolkit repo and arrive here through `just update-plugin-dev`.
+`plugin-dev/` is the `claude-plugin-dev` toolkit, vendored by `git subtree` at a `dist-vX.Y.Z` tag. It supplies `just release`, `resume-release`, `check-version` and `update-plugin-dev` through `release.just`, and a `PreToolUse(Write|Edit)` version-guard hook that comes from the project-scoped `plugin-rig@ddaanet` plugin. The directory is generated content: changes go to the toolkit repo and arrive here through `just update-plugin-dev`.
 
 `memory/` is a gitlore submodule with the shared `ddaanet` tier mounted at `memory/ddaanet/`. That tier is this plugin's source material and is shared with other repositories, so it is read for content and edited only to retire what has migrated.
 

@@ -69,8 +69,9 @@ where the step text says otherwise.
   yet. If the command is not available, `plugin-dev` from
   `claude-plugins-official` is not enabled: enabling it through `/plugin`,
   then `/reload-plugins`, is a shell act.
-- **`toolkit`** — a shell act: the install block, or `bash plugin-dev/install.sh`
-  when vendored but unwired. Then commit `plugin-dev`, `justfile` and
+- **`toolkit`** — a shell act: the install block, or, when vendored
+  but unwired, `bash plugin-dev/install.sh` for the justfile import and
+  `claude plugin install plugin-rig@ddaanet --scope project` for the hooks. Then commit `plugin-dev`, `justfile` and
   `.claude/settings.json`. The probe does not check that commit.
 - **`recipes`** — `precommit` and `prerelease` defined, `precommit` depending
   on `check-refs`, and `just --list` compiling. Add checks to `precommit` that

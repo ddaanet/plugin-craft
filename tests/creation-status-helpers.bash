@@ -47,22 +47,17 @@ add_manifest() {
 
 add_toolkit_files() { # vendored copy and the justfile import, hooks unwired
     mkdir -p "$ROOT/plugin-dev"
-    echo 0.12.0 > "$ROOT/plugin-dev/VERSION"
+    mkdir -p "$ROOT/plugin-dev/.claude-plugin"
+    printf '{"name":"plugin-rig","version":"0.21.0"}\n' > "$ROOT/plugin-dev/.claude-plugin/plugin.json"
     : > "$ROOT/plugin-dev/release.just"
     # The real script, not a stub: check_python asks it for the shipped paths.
-    cp "$BATS_TEST_DIRNAME/../plugin-dev/dist.sh" "$ROOT/plugin-dev/dist.sh"
+    cp "$BATS_TEST_DIRNAME/../plugin-dev/dist.sh" "$BATS_TEST_DIRNAME/../plugin-dev/plugin-root.sh" \
+        "$ROOT/plugin-dev/"
 }
 
-add_toolkit_wiring() { # the three commands install.sh spells, verbatim
+add_toolkit_wiring() { # the project enables the plugin that carries the toolkit's hooks
     mkdir -p "$ROOT/.claude"
-    cat > "$ROOT/.claude/settings.json" <<'EOF'
-{"hooks":{
- "PreToolUse":[
-  {"matcher":"Write|Edit","hooks":[{"type":"command","command":"bash \"${CLAUDE_PROJECT_DIR}/plugin-dev/version-guard.sh\""}]},
-  {"matcher":"Write|Edit|NotebookEdit","hooks":[{"type":"command","command":"bash \"${CLAUDE_PROJECT_DIR}/plugin-dev/dogfood.sh\" pre-tool"}]}],
- "SessionStart":[
-  {"hooks":[{"type":"command","command":"bash \"${CLAUDE_PROJECT_DIR}/plugin-dev/dogfood.sh\" session-start"}]}]}}
-EOF
+    printf '{"enabledPlugins":{"plugin-rig@ddaanet":true}}\n' > "$ROOT/.claude/settings.json"
 }
 
 add_justfile() { # a justfile that compiles, with the recipes the route wants

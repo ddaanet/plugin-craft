@@ -60,17 +60,8 @@ manifest_valid() { # stdin: a manifest
            and (.version | type == "string" and length > 0)' >/dev/null 2>&1
 }
 
-settings_wired() { # $1: settings file; each command under its event, as install.sh wires it
-    # The matcher is not checked: install.sh counts a command present whatever
-    # its matcher, since the consumer may have rescoped it.
-    # shellcheck disable=SC2016 # ${CLAUDE_PROJECT_DIR} stays literal on purpose
-    jq -e --arg a 'bash "${CLAUDE_PROJECT_DIR}/plugin-dev/version-guard.sh"' \
-        --arg b 'bash "${CLAUDE_PROJECT_DIR}/plugin-dev/dogfood.sh" pre-tool' \
-        --arg c 'bash "${CLAUDE_PROJECT_DIR}/plugin-dev/dogfood.sh" session-start' \
-        'def wired($event; $cmd):
-             any(.hooks[$event][]?; any(.hooks[]?; .type == "command" and .command == $cmd));
-         wired("PreToolUse"; $a) and wired("PreToolUse"; $b) and wired("SessionStart"; $c)' \
-        "$1" >/dev/null 2>&1
+settings_wired() { # $1: settings file; the toolkit's hooks come from the plugin-rig plugin
+    jq -e '.enabledPlugins["plugin-rig@ddaanet"] == true' "$1" >/dev/null 2>&1
 }
 
 # shellcheck disable=SC2016 # the command text is printed, not expanded here

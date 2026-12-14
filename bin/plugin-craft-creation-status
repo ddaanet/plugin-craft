@@ -203,21 +203,26 @@ check_manifest() {
 }
 
 check_toolkit() {
-    local IFS=, problems=() s="$ROOT/.claude/settings.json"
-    if [ ! -f "$ROOT/plugin-dev/VERSION" ]; then
+    local IFS=, problems=() acts=() s="$ROOT/.claude/settings.json"
+    if [ ! -f "$ROOT/plugin-dev/.claude-plugin/plugin.json" ]; then
         emit missing toolkit "plugin-dev/ is not vendored" shell "$(toolkit_install_block)"
         return
     fi
-    grep -qsxF "import 'plugin-dev/release.just'" "$ROOT/justfile" \
-        || problems+=("justfile lacks the plugin-dev import")
+    if ! grep -qsxF "import 'plugin-dev/release.just'" "$ROOT/justfile"; then
+        problems+=("justfile lacks the plugin-dev import")
+        acts+=("bash plugin-dev/install.sh")
+    fi
     if [ ! -s "$s" ] || [ ! -f "$s" ]; then
         problems+=(".claude/settings.json is absent or a sandbox mask")
+        acts+=("claude plugin install plugin-rig@ddaanet --scope project")
     elif ! settings_wired "$s"; then
-        problems+=(".claude/settings.json lacks the version-guard and dogfood hooks")
+        problems+=(".claude/settings.json does not enable plugin-rig@ddaanet")
+        acts+=("claude plugin install plugin-rig@ddaanet --scope project")
     fi
     if [ "${#problems[@]}" -gt 0 ]; then
-        emit missing toolkit "vendored but unwired: ${problems[*]}" shell \
-            "cd $QROOT && bash plugin-dev/install.sh"
+        local act="cd $QROOT" a
+        for a in "${acts[@]}"; do act+=" && $a"; done
+        emit missing toolkit "vendored but unwired: ${problems[*]}" shell "$act"
     else
         emit ok toolkit "vendored and wired"
     fi
