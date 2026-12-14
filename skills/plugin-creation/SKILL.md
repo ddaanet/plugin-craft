@@ -26,9 +26,10 @@ actor, then run the probe again. Stop when it says `next none`.
 - **agent** — do the action yourself.
 - **shell** — a command my human partner runs in their own terminal. Print the
   action verbatim in a code block, wait, then re-run the probe. `just dogfood`,
-  `bash plugin-dev/install.sh`, the toolkit install block and `direnv allow`
-  never go through the agent's Bash. The install steps write
-  `.claude/settings.json`, which the sandbox denies; `just dogfood` is
+  `bash plugin-dev/install.sh`, the toolkit install block, `claude plugin
+  marketplace add`, `claude plugin install` and `direnv allow` never go through
+  the agent's Bash. The plugin install writes `.claude/settings.json`, which
+  the sandbox denies; `just dogfood` is
   excluded because the sandbox masks dotfiles in the project root, which a
   sandboxed sync would copy or delete (`plugin-dev/manual/dogfood.md`).
 - **decision** — ask my human partner inline, with a stated default so the
@@ -71,7 +72,7 @@ where the step text says otherwise.
   then `/reload-plugins`, is a shell act.
 - **`toolkit`** — a shell act: the install block, or, when vendored
   but unwired, `bash plugin-dev/install.sh` for the justfile import and
-  `claude plugin install plugin-rig@ddaanet --scope project` for the hooks. Then commit `plugin-dev`, `justfile` and
+  the marketplace add and `claude plugin install plugin-rig@ddaanet --scope project` for the hooks. Then commit `plugin-dev`, `justfile` and
   `.claude/settings.json`. The probe does not check that commit.
 - **`recipes`** — `precommit` and `prerelease` defined, `precommit` depending
   on `check-refs`, and `just --list` compiling. Add checks to `precommit` that

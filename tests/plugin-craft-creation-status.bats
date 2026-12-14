@@ -100,7 +100,7 @@ load creation-status-helpers
     commit_all
     probe
     [ "$status" -eq 1 ]
-    assert_next toolkit shell "claude plugin install plugin-rig@ddaanet --scope project"
+    assert_next toolkit shell "claude plugin marketplace add ddaanet/plugins && claude plugin install plugin-rig@ddaanet --scope project"
     [[ "$(next_field 4)" == "cd '$ROOT' && "* ]]
 }
 
@@ -123,7 +123,7 @@ load creation-status-helpers
     [ "$status" -eq 1 ]
     assert_status missing toolkit
     [[ "$output" == *"does not enable plugin-rig@ddaanet"* ]]
-    assert_next toolkit shell "claude plugin install plugin-rig@ddaanet --scope project"
+    assert_next toolkit shell "claude plugin marketplace add ddaanet/plugins && claude plugin install plugin-rig@ddaanet --scope project"
 }
 
 @test "settings without enabledPlugins: not wired" {
@@ -154,4 +154,5 @@ load creation-status-helpers
     [ "$status" -eq 1 ]
     assert_status missing toolkit
     [[ "$output" == *"justfile lacks the plugin-dev import"* ]]
+    assert_next toolkit shell "bash plugin-dev/install.sh"
 }

@@ -203,6 +203,7 @@ check_manifest() {
 }
 
 check_toolkit() {
+    local plugin_act="claude plugin marketplace add ddaanet/plugins && claude plugin install plugin-rig@ddaanet --scope project"
     local IFS=, problems=() acts=() s="$ROOT/.claude/settings.json"
     if [ ! -f "$ROOT/plugin-dev/.claude-plugin/plugin.json" ]; then
         emit missing toolkit "plugin-dev/ is not vendored" shell "$(toolkit_install_block)"
@@ -214,10 +215,10 @@ check_toolkit() {
     fi
     if [ ! -s "$s" ] || [ ! -f "$s" ]; then
         problems+=(".claude/settings.json is absent or a sandbox mask")
-        acts+=("claude plugin install plugin-rig@ddaanet --scope project")
+        acts+=("$plugin_act")
     elif ! settings_wired "$s"; then
         problems+=(".claude/settings.json does not enable plugin-rig@ddaanet")
-        acts+=("claude plugin install plugin-rig@ddaanet --scope project")
+        acts+=("$plugin_act")
     fi
     if [ "${#problems[@]}" -gt 0 ]; then
         local act="cd $QROOT" a
