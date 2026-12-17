@@ -1,0 +1,4 @@
+## Remaining
+
+- Build the `plugin-hosts` skill from `plans/other-host-plugins/brief.md`: after reading the evidence reports and the Vibe, Codex and agy tier memories, draft a plan under `plans/other-host-plugins/` and get my human partner's go before writing the skill. The description names the hosts and the trigger moments (adding a host, a manifest not detected, a hook that runs and does nothing). Once it is released and installed, retire the tier files and their index lines, and drop a note in `~/code/handoff/inbox/` for retiring its `vibe-plugin-portability.md`.
+- Patch release of plugin-craft with the skill corrections (script stream rule, CLAUDE_PLUGIN_ROOT substitution, handoff-file release exemption, mod API traps) through `drill:release`. Trigger: my human partner lifts the hold they put on it.

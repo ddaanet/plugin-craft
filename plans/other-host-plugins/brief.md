@@ -56,9 +56,15 @@ handoff's docs cite it (`docs/design/vibe-port.md`).
 
 - Home: a skill of its own. Not a reference under `plugin-creation`, which is
   only about creating a new Claude Code plugin.
-- Name: open. `host-integration` was the working name and my human partner
-  finds it too vague; the `edify:brainstorm-name` agent can propose candidates
-  from the functional description (what a host offers a plugin: manifest
-  detection, install, skill naming, hooks and their channels, context files).
+- Name: `plugin-hosts`, chosen by my human partner 2026-12-17 from a
+  `drill:brainstorm-name` round. It names the subject, like
+  `session-transcripts`, and is host-neutral. Its risk is a misreading as the
+  marketplace and install side only, so the description carries the trigger
+  moments: adding a host to a plugin, a manifest not detected, a hook that
+  runs and does nothing. `host-integration` was rejected as too vague.
+- Name constraint: host-neutral. The skill must still make sense when read
+  from Codex or agy, so a name defined against Claude Code (`other-hosts`,
+  `non-claude-hosts`, `foreign-hosts`) is out. The skill's description names
+  the hosts; the name does not.
 - Trigger: my human partner's go, after the two evidence reports are read.
   The tier files stay until the skill is released and installed.
