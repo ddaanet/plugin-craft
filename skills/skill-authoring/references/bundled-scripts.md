@@ -13,11 +13,9 @@ claude-code-guide passes that claimed it isn't possible:
   absolute path. Probed on **CC 2.1.352, 2026-12-17** with a `--plugin-dir`
   plugin: substituted in plain text, in inline code and inside a fenced
   `bash` block, while `printenv CLAUDE_PLUGIN_ROOT` in that block's command
-  printed nothing. The path is inserted unquoted: a plugin directory
-  containing a space splits the argument unless the body quotes it
-  (`"${CLAUDE_PLUGIN_ROOT}/scripts/foo.sh"`). The probe's model relayed the
-  body text, so the fence and inline results rest on what it ran and quoted.
-  The route below, `bin/` on PATH, needs no substitution and no quoting.
+  printed nothing. The probe's model relayed the body text, so the plain and
+  inline results rest on what it quoted. The route below, `bin/` on PATH, does
+  not depend on the substitution.
 - Claude Code **auto-adds every installed plugin's `<root>/bin` to PATH** — no
   `bin` key in `plugin.json` needed (the cache plugin bins are all on PATH).
   This holds from the cache path, so it works for end-users, not just a dev
