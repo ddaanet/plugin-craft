@@ -136,10 +136,12 @@ denial costs one turn, have the agent make the call directly.
 ## Bundled scripts
 
 A skill body reaches a script bundled in its plugin by bare name from the
-plugin's `bin/`, uniquely named: every enabled plugin's `bin/` is on PATH, with
-no substitution to rely on and no path to quote. (`${CLAUDE_PLUGIN_ROOT}` is
-unset in the agent's Bash tool but is substituted as text in the body.) Details, with the
-dated probes behind them, are in `references/bundled-scripts.md`:
+plugin's `bin/`, uniquely named: every enabled plugin's `bin/` is on PATH, and
+that route needs neither substitution nor quoting. `${CLAUDE_PLUGIN_ROOT}` is
+unset in the agent's Bash tool; a body gets it substituted as unquoted text
+(probed once, on CC 2.1.352 via `--plugin-dir`), so a path with a space splits.
+Details, with the dated probes behind them, are in
+`references/bundled-scripts.md`:
 
 - **Holding a script a skill must run, a cross-plugin call, or a path to a
   sibling skill** → the PATH findings and the canonical `bin/` pattern.
