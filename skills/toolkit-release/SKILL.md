@@ -83,10 +83,15 @@ tree or the toolkit.
 The refusal prints the dirty paths and the exclusions it actually applied — for
 the plugin repo and for `MARKETPLACE_DIR` alike, the latter with what a dirty
 marketplace repo means for a run that already got that far — so read it rather
-than reconstructing the rule. From toolkit 0.11.0 the only exemption is a
-gitlore memory submodule. Any other tracked path that differs from HEAD, staged
-or not, refuses the release, `.claude/settings.json` included; untracked and
-gitignored files are not checked.
+than reconstructing the rule. From toolkit 0.11.0 a gitlore memory submodule is
+exempt. From 0.17.1 the plugin repo also exempts the root `TASK.md` and
+`TODO.md`, and the release commit takes them as they are on disk, a deletion
+included: leave a handoff written before `just release` in the tree. An
+unmerged one refuses, and a first release or `--resume` makes no commit, so
+neither carries them. The marketplace repo has no such exemption. Any other
+tracked path that differs from HEAD, staged or not, refuses the release,
+`.claude/settings.json` included; untracked and gitignored files are not
+checked.
 
 ## Check `just --list` after a subtree pull
 

@@ -6,9 +6,18 @@ How a SKILL.md body reliably invokes a script bundled in its own plugin —
 claude-code-guide passes that claimed it isn't possible:
 
 - `CLAUDE_PLUGIN_ROOT` is **UNSET** in the agent's Bash tool environment (it is
-  set only for hook processes). So `${CLAUDE_PLUGIN_ROOT}/scripts/foo.sh` from a
-  skill body does NOT resolve. (`env` dump confirmed; `CLAUDE_PROJECT_DIR` is
-  absent from agent Bash too.)
+  set only for hook processes; `CLAUDE_PROJECT_DIR` is absent from agent Bash
+  too). But a skill body never reaches the shell with the variable in it:
+  Claude Code **substitutes `${CLAUDE_PLUGIN_ROOT}` as text when it loads the
+  body**, so `${CLAUDE_PLUGIN_ROOT}/scripts/foo.sh` in a body arrives as the
+  absolute path. Probed on **CC 2.1.352, 2026-12-17** with a `--plugin-dir`
+  plugin: substituted in plain text, in inline code and inside a fenced
+  `bash` block, while `printenv CLAUDE_PLUGIN_ROOT` in that block's command
+  printed nothing. The path is inserted unquoted: a plugin directory
+  containing a space splits the argument unless the body quotes it
+  (`"${CLAUDE_PLUGIN_ROOT}/scripts/foo.sh"`). The probe's model relayed the
+  body text, so the fence and inline results rest on what it ran and quoted.
+  The route below, `bin/` on PATH, needs no substitution and no quoting.
 - Claude Code **auto-adds every installed plugin's `<root>/bin` to PATH** — no
   `bin` key in `plugin.json` needed (the cache plugin bins are all on PATH).
   This holds from the cache path, so it works for end-users, not just a dev

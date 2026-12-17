@@ -31,9 +31,34 @@ Read from the d.ts on 2026-10-08, CC 2.1.294 installed.
   `$.process.run`.
 - **`$.process.run(argv)`** has no shell, a 30 s default timeout, and resolves
   `{exitCode, stdout, stderr}`.
-- **A hooks module may pass `$` only to top-level function declarations.** An
-  inner `const f = ($) => …` fails the load check with "hooks module did not
-  load".
+- **A hooks module may pass `$` only to top-level function declarations**, or
+  a const bound to one, in the module or a file it imports. An inner
+  `const f = ($) => …`, or a closure inside `register`, fails the load check
+  with "hooks module did not load", and `claude plugin validate` with `$ is
+  passed to "resolve", which is not a function declared at the top of this
+  file`. Hoisting the helper to a top-level `async function` passes.
+- **`$.process.hookEnv()` returns only Claude Code's own variables**
+  (`CLAUDECODE`, `CLAUDE_CODE_SESSION_ID`, `CLAUDE_PID`, `CLAUDE_PROJECT_DIR`,
+  `CLAUDE_PLUGIN_ROOT`, `CLAUDE_PLUGIN_DATA`, …), not `HOME`, `XDG_RUNTIME_DIR`
+  or user variables. A path derived from `hookEnv().HOME` is empty. A child
+  inherits the process environment, so
+  `$.process.run(['sh','-c','printf "%s\\n" "$HOME"'])` reads it.
+- **`await next(e)` in an `http.fetch` hook resolves `{ value: HttpResponse } |
+  { deny }`**: headers are at `res.value.headers` (lower-cased names), not
+  `res.headers` (tsc TS2339 on `OpEventResult<"http.fetch">`). Engine model
+  requests carry `next.origin.plugin === 'engine'`; their response is
+  streaming (`isStreaming`), headers readable, body not.
+- **Imports between the mod's own files are extensionless** (`from './fable'`,
+  resolved by the engine and by `claude plugin test`). A `./fable.ts` suffix
+  fails the validator's type-check with TS5097 (`allowImportingTsExtensions`).
+
+The `validate`, `hookEnv`, `http.fetch` and import facts were verified on CC
+2.1.330 while building a statusline mod. None shows in `claude plugin test`,
+which runs with no fs, network or process: only `validate`, `tsc` and a live
+session do. A hook on engine model requests must
+swallow its own errors, so a failure like the `hookEnv` one leaves nothing in
+the transcript and reaches the debug log only under `--debug`; write a
+breadcrumb (a probe file, or one `$.ui.log`) to confirm the live path.
 
 ## 2 · Driving `/clear`, `/compact` or `/rename` plus a continuation
 
