@@ -111,7 +111,7 @@ agy 1.5.18, 2026-12-01 (live install into an isolated home; the converted
 hooks were not run).
 
 `agy plugin install <repo root>` on a tree with `.claude-plugin/` converts
-it. A tree that already has a native root `plugin.json` is not converted.
+it. In a tree with a native root `plugin.json`, only `commands/` is converted.
 Converted trees record `source: claude-code` in
 `~/.gemini/config/import_manifest.json`.
 

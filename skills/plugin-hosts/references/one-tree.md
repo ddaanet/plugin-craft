@@ -46,9 +46,9 @@ Claude Code and Codex share the path `hooks/hooks.json`, and Codex rejects the
 whole file over one unknown top-level key. A `modules` key, which declares a
 Claude Code mod, therefore removes every Codex hook. Keep the shared file to
 `description` and `hooks`, or ship Codex its own file through the `hooks` field
-of `.codex-plugin/plugin.json`. The second works only in a tree with no root
-Agent Plugins manifest, and beside `.claude-plugin/` it makes Vibe refuse that
-tree.
+of `.codex-plugin/plugin.json`. Both work only in a tree with no root Agent
+Plugins manifest, and there the second, beside `.claude-plugin/`, makes Vibe
+refuse the tree.
 
 agy never reads `hooks/hooks.json`, and the other hosts do not read a root
 `hooks.json`, so those two files coexist.

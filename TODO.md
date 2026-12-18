@@ -1,5 +1,4 @@
 ## Remaining
 
-- Run `drill:review` on the skill commit: a delegated `code-review medium <sha>`, high and medium findings fixed in a commit of their own, repeated until only lows remain. Give the reviewer the evidence reports in `~/code/handoff/plans/reports/` (2026-12-01 to 2026-12-14), since the claims are only checkable against them.
 - Retire the nine Vibe, Codex and agy tier files and their `memory/MEMORY.md` index lines, repoint inbound pointers at `plugin-craft:plugin-hosts`, and drop a note in `~/code/handoff/inbox/` that its `vibe-plugin-portability.md` can be retired and `docs/design/vibe-port.md` repointed. The file list is in the plan's "After release" section. Trigger: the skill is released and installed in a session here.
-- Release plugin-craft through `drill:release`, with the skill corrections (script stream rule, CLAUDE_PLUGIN_ROOT substitution, handoff-file release exemption, mod API traps) and `plugin-hosts`. Trigger: my human partner lifts the hold they put on it.
+- Check in a live session that `plugin-hosts` triggers on its moments (adding a host to a plugin, a manifest not detected, a hook that runs and does nothing). Trigger: the skill is released and installed in a session here.

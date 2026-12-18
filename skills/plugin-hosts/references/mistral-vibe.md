@@ -106,7 +106,9 @@ puts that file there, so plan an install step for it.
   invalid JSON fails open: the call proceeds. Set `strict = true` on a hook
   that guards something. A failed `pre_tool` then denies the call, and a
   failed `post_tool` blanks the result. `strict` on `post_agent` is a
-  configuration error (read, 2026-12-18).
+  configuration error. `strict` covers those failures only. At exit 0, empty
+  output or a JSON object without a top-level `"decision": "deny"` allows the
+  call, a Claude `permissionDecision` included (read, 2026-12-18).
 - **Authorable points.** Exactly three (`_hook_config.py`
   `_AUTHORABLE_POINTS`, read): `pre_tool`, `post_tool`, `post_agent`. No
   session-start, prompt-submit or pre-compact point exists, so nothing runs
@@ -154,7 +156,7 @@ what is needed, because a key left out is lost (read, 2026-12-18).
 
 | Point | Reaches the model | Reaches the user | Dropped |
 | --- | --- | --- | --- |
-| `pre_tool` | `hook_specific_output.tool_input` rewrite (read by the tool, verified end to end on `read_file` `path`); `deny` | `system_message` notice (read) | `systemMessage`; `additional_context`, with or without `"decision":"allow"` |
+| `pre_tool` | `hook_specific_output.tool_input` rewrite (verified end to end on `read_file`); `deny` | `system_message` notice (read) | `systemMessage`; `additional_context`, with or without `"decision":"allow"` |
 | `post_tool` | `hook_specific_output.additional_context`, appended verbatim to the tool result on read, write and bash calls, at user and project scope; `deny` replaces the result with the reason and does not undo the call | `system_message` notice (read) | `systemMessage` |
 | `post_agent` | `deny` reason, injected as a retry user message, capped at 3 per hook per turn (read) | not recorded | not recorded |
 
