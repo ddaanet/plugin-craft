@@ -44,9 +44,11 @@ manifest without changing what the others see.
 
 Claude Code and Codex share the path `hooks/hooks.json`, and Codex rejects the
 whole file over one unknown top-level key. A `modules` key, which declares a
-Claude Code mod, therefore removes every Codex hook. Ship Codex its own file
-through the `hooks` field of `.codex-plugin/plugin.json`, or keep the shared
-file to `description` and `hooks`.
+Claude Code mod, therefore removes every Codex hook. Keep the shared file to
+`description` and `hooks`, or ship Codex its own file through the `hooks` field
+of `.codex-plugin/plugin.json`. The second works only in a tree with no root
+Agent Plugins manifest, and beside `.claude-plugin/` it makes Vibe refuse that
+tree.
 
 agy never reads `hooks/hooks.json`, and the other hosts do not read a root
 `hooks.json`, so those two files coexist.
@@ -57,7 +59,7 @@ No placement is free. Choose by who is willing to pay:
 
 | Placement | Cost |
 | --- | --- |
-| Drop the Agent Plugins `$schema`, so the tree loads by its `.codex-plugin/` or `.claude-plugin/` manifest | Vibe then needs a single foreign marker; whether Vibe and agy accept a root `plugin.json` without the schema was not checked |
+| Drop the Agent Plugins `$schema`, so the tree loads by its `.codex-plugin/` or `.claude-plugin/` manifest | Vibe then needs a single foreign marker, since it skips a root `plugin.json` without the schema; agy still loads one |
 | The user's `$CODEX_HOME/hooks.json`, calling a script in the plugin cache | an install step has to write it; the cache path holds the version, so the command has to find the current one; no plugin variables are set |
 | The project's `.codex/hooks.json` | per repository; needs the project trusted; no plugin variables are set |
 | A second, Codex-only tree with a `.codex-plugin/` manifest | a separate artifact to build and install |
@@ -79,6 +81,9 @@ around shared logic.
 | File-edit tools | `Write`, `Edit` | `write_file`, `edit` | `apply_patch`; `Write` and `Edit` match it | unsettled, see `agy.md` |
 | Session start event | yes | none | yes, at the first turn | yes, without a source |
 
+The Vibe tool names are the ones `match` takes. Its stdin carries the qualified
+name, such as `file_system.bash`; see `mistral-vibe.md`.
+
 A hook that runs and does nothing is most often one of these: output in
 another host's shape, or a matcher naming another host's tool. No host was seen
 to report either.
@@ -91,9 +96,8 @@ A plugin named `my-plugin` with a skill `check` is spelled:
 - `my_plugin:check` on Vibe 3.0.1, which turns `-` into `_`.
 
 One skill naming another by its full name is therefore wrong on one host. A
-plugin name with no hyphen avoids the difference. So does naming the sibling
-skill without the prefix, at the price of a possible clash with another
-plugin's skill.
+plugin name with no hyphen avoids the difference. Whether a host resolves a
+skill named without its prefix was not checked.
 
 ## Reaching a bundled script
 

@@ -8,7 +8,9 @@ Evidence kinds: **documented** (public docs at
 `antigravity.google/docs/<page>.md`, which describe the current release),
 **binary** (strings from the `agy` executable), **help** (`agy plugin`
 output), **live** (observed in a run), **inferred** (not run). `cl X.Y.Z`
-is the changelog entry of that version.
+is the changelog entry of that version. Facts pinned 1.5.21 and dated
+2026-12-01 come from runs where `agy --version` said 1.5.18 and the language
+server said 1.5.21.
 
 ## Manifest and component paths
 
@@ -42,9 +44,9 @@ Component paths are fixed relative to the plugin root (documented):
 | Rules | `rules/AGENTS.md` (always on), `rules/<n>.md` (with frontmatter) | a root `AGENTS.md` is ignored |
 | Tools | `bin/` | "command-line tools ... that the agent can run by name" (cl 1.3.2); see Skills for PATH |
 
-There is no `commands/` directory. Ship a command as a skill: the
-installer's converter turns Claude commands into skills (cl 1.5.5), and a
-native plugin's `commands` is never loaded (help, below).
+There is no `commands/` component. `agy plugin install` converts `commands/`
+into skills, in a native tree too, so a skill added for the same command
+duplicates it. A workspace copy loads no commands (live, 1.5.18, 2026-12-01).
 
 A tree carrying the Agent Plugins 1.0.0 `$schema` loads natively. The
 validator notes that it "loads as an Agent Plugins plugin while the
@@ -52,7 +54,7 @@ enable-agent-plugins-spec flag is on, and as a native plugin otherwise";
 the flag defaults to `true` in the CLI's remote config (binary). Under that
 spec agy reads `mcp.json` in place of `mcp_config.json` (cl 1.5.14). A
 plugin from another host that carries this manifest installed with
-`source: antigravity` and no conversion (live install into an isolated
+`source: antigravity`, only its commands converted (live install into an isolated
 home, agy 1.5.18 and the follow-up of 2026-12-01, build not recorded).
 
 ## Install, update and validate
@@ -228,9 +230,9 @@ instead (see Context files).
 
 Live, a `SessionStart` `systemMessage` reached the model inside a
 `<SYSTEM_MESSAGE>` block. After `/compact` the original step was gone and
-its content survived only inside the compaction summary. Since `PostToolUse`
-cannot annotate, the documented way to add text after a tool call is an
-`injectSteps` entry from an invocation event.
+its content survived only inside the compaction summary. `PostToolUse` cannot
+annotate; an `injectSteps` entry from an invocation event is the remaining
+candidate, untested from a plugin.
 
 **Where hooks are configured:** `<ws>/.agents/hooks.json`,
 `~/.gemini/config/hooks.json`, or a plugin's root `hooks.json`. The format

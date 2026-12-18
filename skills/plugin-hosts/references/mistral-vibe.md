@@ -95,12 +95,18 @@ puts that file there, so plan an install step for it.
   entry in a trusted folder (the user one is dropped as `Duplicate hook
   name`, logged only in the session export; probed 2026-11-27), from the
   user entry in an untrusted one. Differently named hooks in both fire.
-- **Where it runs.** In the session cwd, under the command sandbox, failing
-  open: a command path that does not exist leaves the session clean. Keep state files inside the boundary and find the
+- **Where it runs.** In the session cwd, as a plain shell command: the hook
+  runner (`_foreign_hooks.py`) adds no sandbox of its own (read, 2026-12-18).
+  Do not count on containment. Keep state files in the workdir and find the
   hook script by absolute path. Writes inside the workdir succeeded, and
   writes to `/tmp` succeeded in headless probes on 2026-11-26 (one
   observation per target, no measured rule). A write outside both failed
   silently on 2026-11-25; it was the session-log scratchpad area.
+- **Failure.** A hook that cannot start, times out, exits non-zero or prints
+  invalid JSON fails open: the call proceeds. Set `strict = true` on a hook
+  that guards something. A failed `pre_tool` then denies the call, and a
+  failed `post_tool` blanks the result. `strict` on `post_agent` is a
+  configuration error (read, 2026-12-18).
 - **Authorable points.** Exactly three (`_hook_config.py`
   `_AUTHORABLE_POINTS`, read): `pre_tool`, `post_tool`, `post_agent`. No
   session-start, prompt-submit or pre-compact point exists, so nothing runs
@@ -109,7 +115,8 @@ puts that file there, so plan an install step for it.
 - **Match syntax.** One anchored fnmatch glob, or a `re:` prefix for a
   full-match regex. `re:^(edit|write_file|bash)$` selects several tools.
   Tool names are Vibe's: `bash`, `read_file`, `write_file`, `edit`. A Claude
-  matcher such as `Write|Edit` never fires.
+  matcher such as `Write|Edit` never fires. These short names are for `match`;
+  stdin carries the qualified name (below).
 - **Reload.** `vibe -c` resumes the same session id and reloads
   `.vibe/hooks.toml`: a hook whose command changed between runs fires in
   its new form (probed 2026-11-26).
@@ -122,6 +129,28 @@ Pin: Vibe 3.0.1; delivery probed live 2026-11-26; `post_agent` row read
 stdin JSON carries `cwd`, `session_id`, `transcript_path`,
 `parent_session_id`, `tool_name`, `tool_input` and `tool_status`. `session_id`
 lets a hook that writes shared state exclude its own session.
+
+`tool_name` is the qualified name: `file_system.bash`,
+`file_system.read_file`, `file_system.write_file`, and
+`file_system.search_replace` for `edit`. A script that compares it with `bash`
+never matches. In `tool_input`, `read_file` and `write_file` name the file
+`file_path`, not `path` (read, 2026-12-18). Log the stdin of one real call
+before relying on another tool's keys.
+
+A hook answers with one JSON object on stdout and exit code 0. To refuse:
+
+```json
+{"decision": "deny", "reason": "text the model reads"}
+```
+
+To rewrite a call, at `pre_tool`:
+
+```json
+{"decision": "allow", "hook_specific_output": {"tool_input": {"file_path": "/abs/file"}}}
+```
+
+`tool_input` replaces all the arguments. Copy the ones from stdin and change
+what is needed, because a key left out is lost (read, 2026-12-18).
 
 | Point | Reaches the model | Reaches the user | Dropped |
 | --- | --- | --- | --- |

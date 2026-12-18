@@ -31,7 +31,7 @@ agy 1.5.18 (2026-12-01). A cell with its own version or date overrides them.
 | Where a skill finds its scripts | the printed base directory | the absolute `SKILL.md` path | the absolute `SKILL.md` path |
 | Plugin `bin/` on PATH | no | no | not for a workspace plugin; unverified for an installed one |
 | Context file | `AGENTS.md`, no include | `AGENTS.md`, no include | `AGENTS.md` or `GEMINI.md`, with `@[label](path)` includes |
-| Driving a running session | typing only | app-server: compact, rename, queue a message; `/clear` by typing only (2026-12-14) | typing only; `/compact` also headless |
+| Driving a running session | not probed | app-server: compact, rename, queue a message (2026-12-14); `/clear` by typing only (source, 2026-12-01) | typing only; `/compact` also headless |
 
 Skills are the surface all three share. Put the plugin's behaviour in skills
 and their scripts first, and treat hooks as an addition each host gets in its
@@ -60,7 +60,8 @@ the agent retried outside the sandbox by itself. On Codex the user is asked
 only if the model requests it, and left alone the model did not. State in the
 text the model reads at that moment that the command writes the project's
 `.git` and needs to run with escalated permissions. With that sentence the
-model asked first in three runs of three.
+model asked first in three runs of three. Name the command by its path there:
+two of those runs then failed on a bare command name.
 
 ## Where to go
 

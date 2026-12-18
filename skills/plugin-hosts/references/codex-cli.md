@@ -38,9 +38,9 @@ the root manifest (the parser accepts it and the loader discards it), and not
 a sibling `.codex-plugin/plugin.json`, which is read as an overlay for
 `apps`, `hooks` and the onboarding skill with its hooks still dropped.
 
-To ship hooks to Codex, load the plugin in the legacy format: a root
-`plugin.json` without the Agent Plugins `$schema`, or a `.codex-plugin` or
-`.claude-plugin` manifest. `one-tree.md` covers the choice when one tree also
+To ship hooks to Codex, load the plugin in the legacy format: a
+`.codex-plugin` or `.claude-plugin` manifest, and no root `plugin.json` with
+the Agent Plugins `$schema`. `one-tree.md` covers the choice when one tree also
 serves other hosts; hooks outside any plugin are under "Where hooks can
 live".
 
@@ -147,8 +147,8 @@ SessionEnd is clamped to 3 seconds with a warning (live).
 **SessionStart.** `source` is `startup`, `resume`, `clear`, `compact` or
 `fork`, and the matcher applies to it. A start or a clear fires at the start
 of the session's first turn, not when the session opens. After a compaction
-the `compact` source is queued and fires at the next turn's start. Live
-order: PreCompact, PostCompact, SessionStart `compact`, that turn's
+the `compact` source is queued and fires at the next turn's start, or right
+after a mid-turn auto-compaction (source). Live order: PreCompact, PostCompact, SessionStart `compact`, that turn's
 UserPromptSubmit. A hook reading a file on `compact` sees the file as of that
 next turn: a line appended after the compaction reached the model (live,
 2026-12-05). `clear` was seen live from a thread started with
@@ -168,7 +168,7 @@ live):
 | Event | Output | Effect |
 | --- | --- | --- |
 | SessionStart | `hookSpecificOutput.additionalContext`, or plain stdout | context, a developer message |
-| UserPromptSubmit, SubagentStart, PreToolUse, PostToolUse | `additionalContext` | context |
+| UserPromptSubmit, SubagentStart, PreToolUse, PostToolUse | `hookSpecificOutput.additionalContext` | context |
 | UserPromptSubmit | `decision: "block"` | blocks the prompt |
 | PreToolUse | `permissionDecision: "deny"` plus reason | blocks the call |
 | PreToolUse | `allow` plus `updatedInput` | rewrites the tool input |
@@ -354,8 +354,6 @@ find a bare name.
 - Whether a plugin hook (not a user-level one) can queue a continuation, and
   whether a rename or compact requested from inside a Stop hook shows in the
   TUI.
-- Whether a root `plugin.json` with no Agent Plugins `$schema` is accepted by
-  the other hosts a shared tree serves.
 - Whether a `.claude-plugin`-only tree loads its hooks and commands: source
   implies yes, no probe.
 - Whether `$CODEX_HOME` is set in a hook's shell (default `~/.codex`), and
