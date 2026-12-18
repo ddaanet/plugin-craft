@@ -10,7 +10,7 @@ This document is a hub: it holds every conclusion, and `docs/references/` holds 
 
 ## Functional requirements
 
-**FR-1 · One plugin, six skills and one hook, each firing on a moment.** Every skill description names a moment a session is already in rather than a topic word; the hook fires on the one moment with a mechanical trigger, `claude --version` (D-11). *Done (prose)* for the skills — the `description:` of each `skills/*/SKILL.md`; *Done* for the hook — `hooks/hooks.json`, its matcher and annotation pinned by `tests/claude-version-hook.bats` and its cost on long commands by `tests/claude-version-hook-cost.bats`.
+**FR-1 · One plugin, seven skills and one hook, each firing on a moment.** Every skill description names a moment a session is already in rather than a topic word; the hook fires on the one moment with a mechanical trigger, `claude --version` (D-11). *Done (prose)* for the skills — the `description:` of each `skills/*/SKILL.md`; *Done* for the hook — `hooks/hooks.json`, its matcher and annotation pinned by `tests/claude-version-hook.bats` and its cost on long commands by `tests/claude-version-hook-cost.bats`.
 
 **FR-2 · `hook-authoring` carries the whole hook surface.** The stdin payload, the stdout control surface, the channel mechanics, the `PreToolUse` permission pipeline, the scripted-harness comparison, containing a plugin's own agents, whose frontmatter hooks are dropped, and mods, a plugin's JS/TS hooks module. *Done (prose)* — `skills/hook-authoring/`.
 
@@ -34,6 +34,8 @@ This document is a hub: it holds every conclusion, and `docs/references/` holds 
 
 **FR-12 · `session-transcripts` carries reading a session JSONL correctly.** The structural flags to key on, one message spanning several entries, where sub-agent transcripts live, how slash commands and skills are recorded, the two guards a line reader needs and finding a transcript by session id, behind a symptom table. *Done (prose)* — `skills/session-transcripts/`.
 
+**FR-13 · `plugin-hosts` carries what Mistral Vibe, Codex CLI and agy each give a plugin.** Manifests and install, skill names and script lookup, hooks and their output, context files, sandbox limits, driving a session and probing a host live, starting from what the host offers rather than from a port. *Done (prose)* — `skills/plugin-hosts/`.
+
 ## Non-functional requirements
 
 **NFR-1 · A description is a recurring cost.** It is injected at session start in every repo where the plugin is enabled, not merely displayed, so its length is paid per session and is written to earn it. *Done (prose)* — the frontmatter of each `skills/*/SKILL.md`.
@@ -46,7 +48,7 @@ This document is a hub: it holds every conclusion, and `docs/references/` holds 
 
 ## Architecture
 
-A Claude Code plugin with no commands and no agents, and one hook: `hooks/hooks.json` registers a `PostToolUse` hook on `Bash` that runs `hooks/claude-version.sh`, with two helpers beside it, `running-version.sh` and `is-claude-version-call.sh`. Six skills under `skills/`, discovered from the plugin root; `hook-authoring` additionally carries `references/output-channels.md`, `references/input-and-harness.md`, `references/plugin-agent-containment.md` and `references/mods.md`, which its `SKILL.md` routes to by what a reader arrives holding; `skill-authoring` carries `references/bundled-scripts.md`, routed to the same way; `verifying-plugin-changes` carries `references/which-version-runs.md`, opened only to pin which plugin version a repo, session or transcript ran, `references/plugin-dir-edits.md` for edits under a loaded plugin root, and `references/loading-symptoms.md`, a symptom table for what fails to load; `plugin-creation` carries `references/install-and-config.md`; `session-transcripts` carries `references/entry-shapes.md`, `references/locating.md` and `references/reader-guards.md` behind a symptom-table hub. `bin/plugin-craft-creation-status` is the `plugin-creation` skill's probe, a bash entry point that sources `lib/creation-status-readers.sh`, found from the script's own location through any symlinks; `dist.include` ships `bin`, `lib` and `hooks`.
+A Claude Code plugin with no commands and no agents, and one hook: `hooks/hooks.json` registers a `PostToolUse` hook on `Bash` that runs `hooks/claude-version.sh`, with two helpers beside it, `running-version.sh` and `is-claude-version-call.sh`. Seven skills under `skills/`, discovered from the plugin root; `hook-authoring` additionally carries `references/output-channels.md`, `references/input-and-harness.md`, `references/plugin-agent-containment.md` and `references/mods.md`, which its `SKILL.md` routes to by what a reader arrives holding; `skill-authoring` carries `references/bundled-scripts.md`, routed to the same way; `verifying-plugin-changes` carries `references/which-version-runs.md`, opened only to pin which plugin version a repo, session or transcript ran, `references/plugin-dir-edits.md` for edits under a loaded plugin root, and `references/loading-symptoms.md`, a symptom table for what fails to load; `plugin-creation` carries `references/install-and-config.md`; `session-transcripts` carries `references/entry-shapes.md`, `references/locating.md` and `references/reader-guards.md` behind a symptom-table hub; `plugin-hosts` carries one reference per host (`references/mistral-vibe.md`, `references/codex-cli.md`, `references/agy.md`), `references/one-tree.md` for one source tree serving several hosts, and `references/probing-a-host.md`. `bin/plugin-craft-creation-status` is the `plugin-creation` skill's probe, a bash entry point that sources `lib/creation-status-readers.sh`, found from the script's own location through any symlinks; `dist.include` ships `bin`, `lib` and `hooks`.
 
 `plugin-dev/` is the `claude-plugin-dev` toolkit, vendored by `git subtree` at a `dist-vX.Y.Z` tag. It supplies `just release`, `resume-release`, `check-version` and `update-plugin-dev` through `release.just`, and a `PreToolUse(Write|Edit)` version-guard hook that comes from the project-scoped `plugin-rig@ddaanet` plugin. The directory is generated content: changes go to the toolkit repo and arrive here through `just update-plugin-dev`.
 
@@ -58,7 +60,7 @@ A Claude Code plugin with no commands and no agents, and one hook: `hooks/hooks.
 
 ## Design decisions
 
-**D-1 · Six skills, one plugin.** Context cost is per-skill, since every enabled skill's `description:` is injected at session start and counted under `/context`'s *Skills*. Packaging is therefore neutral on cost, and the plugin boundary is an enablement decision instead. These six share one moment — setting up a repository to build on the harness, building on it, or debugging it, reading its transcripts included.
+**D-1 · Seven skills, one plugin.** Context cost is per-skill, since every enabled skill's `description:` is injected at session start and counted under `/context`'s *Skills*. Packaging is therefore neutral on cost, and the plugin boundary is an enablement decision instead. These seven share one moment — setting up a repository to build on an agent harness, building on it, or debugging it, reading its transcripts and integrating with other hosts included.
 
 **D-2 · `hook-output-channels` splits at §7.** Sections 1–6 are hook mechanism and belong with the skill; §7 is prose craft, and the source file scopes its own rule to "DENY channels, not DIRECTIVE channels", which is a wording rule rather than a mechanism. §7 stays in the tier for the sibling `craft` extraction. **Reopen-if** `craft` declines the section.
 
@@ -80,6 +82,8 @@ A Claude Code plugin with no commands and no agents, and one hook: `hooks/hooks.
 
 **D-11 · A shipped hook annotates `claude --version`.** `claude --version` prints the installed binary's version, but a session keeps the version it launched with, so after an update the two differ and an agent that stamps an observation with the printed version records the wrong build. The prose rule existed and did not prevent it, since nothing makes an agent read it at the moment it runs the command, and the trigger is a keyword. The hook speaks only on a mismatch, through `additionalContext` alone; its matcher, its version sources and its timeout are in [references/claude-version-hook.md](references/claude-version-hook.md). This is the plugin's first shipped executable code, which is why FR-1 and the Architecture changed. **Reopen-if** Claude Code exposes the running version to hooks directly.
 
+**D-12 · Other hosts get a skill of their own, under a host-neutral name.** Integrating with a host is a different moment from creating a Claude Code plugin. `plugin-hosts` names the subject and still makes sense read from Codex or agy; the description names the hosts and the trigger moments.
+
 ## Rejected alternatives
 
 One line each; the argument behind each is in [references/rejected-alternatives.md](references/rejected-alternatives.md), read before re-proposing one.
@@ -97,6 +101,8 @@ One line each; the argument behind each is in [references/rejected-alternatives.
 - **`exit 2` plus stderr as the deny mechanism** — no `ask`, no `systemMessage`; uniform stdout JSON keeps every script one shape.
 - **Treating the tier's existing `additionalContext` sentence as covering a deny** — it claimed only the allowed-then-failed case.
 - **A separate skill for mods** — a mod is a hooks module; a `hook-authoring` reference and a description clause cost less.
+- **A `plugin-creation` reference for other hosts (D-12)** — that skill is only about creating a new Claude Code plugin.
+- **`host-integration`, `other-hosts`, `non-claude-hosts`, `foreign-hosts` as the name (D-12)** — the first is too vague, the rest are defined against Claude Code.
 - **Letting review alone enforce D-6** — the failure is silent; kept because this alternative keeps suggesting itself.
 
 ## Limitations

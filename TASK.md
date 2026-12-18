@@ -1,1 +1,3 @@
-The inbox triage is finished and the host-plugins brief is promoted to plans/other-host-plugins/brief.md, with the skill named plugin-hosts and the name required to be host-neutral. The next work item is that skill, covering Mistral Vibe, Codex CLI and agy as hosts a plugin integrates with, not as ports. The first action is to read the two evidence reports in ~/code/handoff/plans/reports/ (2026-12-01 codex and agy findings).
+## Current task
+
+The `plugin-hosts` skill from `plans/other-host-plugins/plan.md` is written, with its design entries, and goes through the per-commit review loop. First action: collect the `code-review medium` of the commit that adds `skills/plugin-hosts/` and triage its findings, or dispatch a fresh one if none is running.

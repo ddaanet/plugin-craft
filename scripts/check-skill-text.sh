@@ -52,6 +52,10 @@ slugs="$slugs|cc-mods-api|cc-mods-driving-commands"
 slugs="$slugs|session-jsonl-schema|jsonl-sidechain-segregation"
 slugs="$slugs|jsonl-slash-command-shape|jsonl-reader-type-guard"
 slugs="$slugs|cc-project-dir-encoding|jq-index-bytes-vs-slice-codepoints"
+slugs="$slugs|vibe-native-plugins|vibe-plugin-detection|vibe-foreign-hooks"
+slugs="$slugs|vibe-hook-io-channels|vibe-hooks-agents-spawn|vibe-plugin-bin-path"
+slugs="$slugs|vibe-headless-probe-isolated|vibe-plugin-portability"
+slugs="$slugs|codex-plugin-portability|agy-plugin-portability"
 
 # Checked on every line, code included. The wikilink pattern is in the awk
 # program below, since it applies to the line with code removed.

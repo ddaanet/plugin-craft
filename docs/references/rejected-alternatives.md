@@ -29,3 +29,7 @@ Part of `docs/design.md`: one entry per rejected alternative, carrying the argum
 **Letting review alone enforce D-6.** Rejected for the reason stated in D-6; retained here because "a careful reviewer will catch it" is the alternative that keeps suggesting itself.
 
 **A separate skill for mods.** A mod is declared in `hooks/hooks.json` beside ordinary hooks and its events include the classic hook events, so the moment it is written in is the hook-authoring moment. A skill of its own would add a description paid every session for two facts; one reference behind `hook-authoring`, routed to by a clause in its description, carries them. **Reopen-if** the mods material outgrows one reference.
+
+**A `plugin-creation` reference for other hosts (D-12).** `plugin-creation` is a route taken once, from a new repository to a working Claude Code plugin. Host integration is met later, on a plugin that already works, and often from a symptom such as a manifest not detected or a hook that runs and does nothing. A reference there would be reachable only through a description that names neither.
+
+**`host-integration`, `other-hosts`, `non-claude-hosts`, `foreign-hosts` as the name (D-12).** `host-integration` is too vague: it does not say what is integrated. The other three are defined against Claude Code, so they stop making sense when the skill is read from Codex or agy. The accepted risk of `plugin-hosts` is a misreading as the marketplace and install side only, which the description's trigger moments answer.
