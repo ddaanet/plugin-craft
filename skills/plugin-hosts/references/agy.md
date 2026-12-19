@@ -255,9 +255,10 @@ servers get both variables expanded. A hook in a workspace
 `init` event's tool list names `view_file`, `write_to_file`,
 `replace_file_content`, `multi_replace_file_content` and `sed_file`; the
 docs name `read_file`, `write_file` and `edit_file` and say matchers do not
-rewrite the legacy names. The converter's matcher lists all four write
-names. Which name a write hook sees was not observed, so list every
-candidate in a write matcher.
+rewrite the legacy names. The converter's matcher lists four write
+names. Which name a write hook sees was not observed, so a write matcher
+lists every candidate:
+`write_to_file|write_file|replace_file_content|multi_replace_file_content|edit_file|sed_file`.
 
 ## Context files and the include
 

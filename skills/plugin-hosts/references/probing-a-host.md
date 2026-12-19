@@ -47,8 +47,10 @@ isolated `config.toml`, and list again: the status turns `trusted` (0.163.0,
 exec`, not on `codex app-server`. Use either only in the isolated home.
 
 A Codex home under the system temporary directory gets no PATH aliases, and
-says so in a warning (0.163.0, 2026-12-05). A bare command that fails there
-proves nothing about a normal home.
+says so in a warning (0.163.0, 2026-12-05). The aliases are Codex's own
+helpers, `codex-linux-sandbox` and `applypatch`, per the strings of the
+installed 0.178.0 binary (2026-12-19), so a plugin command that fails by
+bare name there is a real failure.
 
 ## Run it headless
 

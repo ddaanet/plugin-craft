@@ -61,8 +61,10 @@ load probed 2026-11-25 (six skills loaded).
 
 A native plugin's skills are namespaced from the manifest name with `-`
 turned to `_` (`_typescript_identifier`). A plugin named `my-plugin` exposes
-`my_plugin:build`, not `my-plugin:build`. Write every cross-reference
-between skills with that spelling. A Claude-format tree loads its skills as
+`my_plugin:build`, not `my-plugin:build`. In a Vibe-only tree, write every
+cross-reference between skills with that spelling. In a tree shared with
+Claude Code, Codex or agy, either spelling is wrong on one host: see
+`one-tree.md`, "Skill names in cross-references". A Claude-format tree loads its skills as
 `{namespace}:{name}` (probed 2026-11-23); whether the `-` to `_` rewrite
 applies there was not recorded.
 
@@ -84,6 +86,21 @@ yet" (`vibe/app_server/_plugins.py`). Probed 2026-11-25: a loaded plugin
 contributed six skills and zero hook bindings. Ship hooks as foreign
 `hooks.toml` in the project or the user scope. Nothing in the plugin load
 puts that file there, so plan an install step for it.
+
+An entry (schema read, not probed: `HookConfig` in
+`vibe/core/hooks/models.py` and the `[[hooks]]` example in
+`vibe/core/skills/builtins/vibe.py`, mistral-vibe 3.0.1, 2026-12-19). `type`
+selects the point; `name`, `type` and `command` are required, `match` and
+`strict` apply to tool points only, `timeout` defaults to 60 s:
+
+```toml
+[[hooks]]
+name = "guard-bash"
+type = "pre_tool"
+match = "bash"
+strict = true
+command = "/abs/path/to/guard"
+```
 
 | Scope | File | Fires |
 | --- | --- | --- |
@@ -195,8 +212,8 @@ Vibe splices `AGENTS.md` into the prompt verbatim (`get_agents_md_section`).
 It expands no `@` import, so other content crosses only by an instruction to
 read the file. `CLAUDE.md` is never read. Vibe has no native memory system,
 in config or in the harness. A plugin that keeps state between sessions has no
-session-start hook to load it with, so put the instruction to read it in
-`AGENTS.md`.
+session-start hook to load it with, so put the instruction to read it in the
+project's `AGENTS.md`.
 
 ## What a Claude-format tree loses
 
@@ -218,7 +235,7 @@ The foreign adapter contributes skills and MCP servers.
 
 ## Not verified
 
-- The key schema of `hooks.toml` entries beyond what is named above.
+- The `hooks.toml` keys by live probe: the schema above was read, not run.
 - Whether a Claude hook inside a foreign plugin runs: inferred only, see
   "What a Claude-format tree loses" and "Hooks".
 - The `-` to `_` rewrite on a foreign-format tree's namespace ("Skills").

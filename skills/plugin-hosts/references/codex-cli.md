@@ -293,8 +293,9 @@ spellings.
   block. There is no `@` import: files are spliced verbatim. An untrusted
   project's AGENTS.md is skipped.
 - **CLAUDE.md** is not read unless listed in `project_doc_fallback_filenames`
-  (a scratch CLAUDE.md left no trace in the prompt input). Ship context as
-  AGENTS.md.
+  (a scratch CLAUDE.md left no trace in the prompt input). A copy inside the
+  plugin's tree is not among the files read: context goes in the user's or
+  the project's AGENTS.md.
 - **Native memory** (`[features] memories`, default off) is a background
   pipeline over transcripts into `~/.codex/memories/`. It has no write API for
   a plugin or a skill.
@@ -359,8 +360,7 @@ the advice, including naming the helper by its path.
   whether the install path holds across an update of a manifest with no
   `version`.
 - Why a bare helper name failed under an escalated `bash -lc` in one run
-  despite an injected PATH, and whether a non-temporary home's aliases reach
-  an escalated command.
+  despite an injected PATH.
 - Whether a model follows a `../../bin` instruction worded for another host.
 - The commit act without the escalation sentence at the TUI (see "The
   sandbox").
