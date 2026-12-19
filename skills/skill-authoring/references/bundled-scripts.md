@@ -85,8 +85,9 @@ So the root must be resolved **in a hook** and handed over. Two transports:
   refuses.
 
 **Canonical pattern:** put the script itself, uniquely named, in the plugin's
-`bin/`, and have the skill body invoke it by bare name — PATH is shared across
-every enabled plugin, so the name has to be unique. Keeping logic in
+`bin/`, and have the skill body invoke it by bare name (in Claude Code; for a plugin
+that also targets another host, see `plugin-craft:plugin-hosts`) — PATH is
+shared across every enabled plugin, so the name has to be unique. Keeping logic in
 `scripts/` buys testability of individual components; it is not co-location
 with the skill and not something the `bin/`-on-PATH mechanism needs. So a
 simple script with one entry point gets no shim, and the split — a thin

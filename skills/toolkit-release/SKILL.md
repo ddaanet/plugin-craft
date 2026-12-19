@@ -21,8 +21,12 @@ probe (`… is not writable`), whose message names the fix. Unsandboxed,
 `just resume-release` completes a release that stopped after its public steps
 and is idempotent.
 
-The fix is the `sandbox.excludedCommands` entries and the bare call described
-in `plugin-dev/README.md`. An entry sets the unsandboxing flag on the call
+The fix is the `sandbox.excludedCommands` entries and the call form
+`plugin-dev/README.md` prescribes in its Conventions: `cd <repository root> &&
+just release …`, with nothing else in the call and the path absolute and
+unquoted.
+Without the `cd`, a subagent's call releases whichever repository the main
+session is in. An entry sets the unsandboxing flag on the call
 unconditionally. It does **not** auto-approve: an excluded command still goes
 through full permission validation. What it buys is that the exclusion is
 static, so nothing depends on an agent choosing to pass an override flag.
@@ -31,11 +35,17 @@ What the README does not carry. Under auto mode,
 `cd <plugin root> && just release; echo …` with `dangerouslyDisableSandbox`
 was denied as a safety-bypass flag although the user had named the release, and
 nothing started; the bare `just release` ran to completion, marketplace push
-included (Claude Code 2.1.296, one run, 2026-10-15). To check whether a call
-will run excluded, add the Bash tool's `allowed_domains` parameter: under auto
-mode the harness rejects it on a command that would not run sandboxed, and a
-rejection runs nothing; in any other mode the parameter is ignored, so no
-rejection proves nothing.
+included (Claude Code 2.1.296, one run, 2026-10-15). The denied call also
+carried a trailing `; echo` and the flag, neither of which the README's form
+has; which of the differences drew the denial was not isolated.
+
+The `allowed_domains` parameter on the Bash tool tests whether a call runs
+excluded, and the test is a real call: when the harness does not reject it, the
+release runs and publishes. Use it only under auto mode and only for a release
+the user has already asked for. Under auto mode the harness rejects the
+parameter on a command that would not run sandboxed, and a rejection runs
+nothing; in any other mode the parameter is ignored, so no rejection proves
+nothing.
 
 The classifier also weighs whether the release is what the user asked for.
 Reached for on the agent's own initiative — mid-way through executing a task
