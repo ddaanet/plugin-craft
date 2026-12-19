@@ -23,11 +23,12 @@ and is idempotent.
 
 The fix is the `sandbox.excludedCommands` entries and the call form
 `plugin-dev/README.md` prescribes in its Conventions: `cd <repository root> &&
-just release …`, with nothing else in the call and the path absolute and
-unquoted.
-Without the `cd`, a subagent's call releases whichever repository the main
-session is in. An entry sets the unsandboxing flag on the call
-unconditionally. It does **not** auto-approve: an excluded command still goes
+just release …`, with nothing else in the call. The entry covers that call only
+when the path is absolute, unquoted and already the current directory: from
+anywhere else it stays sandboxed and preflight refuses it. A root containing a
+space is released from the `!` prompt. Without the `cd`, a subagent's call
+releases whichever repository the main session is in. An entry sets the
+unsandboxing flag on the call it covers unconditionally. It does **not** auto-approve: an excluded command still goes
 through full permission validation. What it buys is that the exclusion is
 static, so nothing depends on an agent choosing to pass an override flag.
 
@@ -39,13 +40,12 @@ included (Claude Code 2.1.296, one run, 2026-10-15). The denied call also
 carried a trailing `; echo` and the flag, neither of which the README's form
 has; which of the differences drew the denial was not isolated.
 
-The `allowed_domains` parameter on the Bash tool tests whether a call runs
-excluded, and the test is a real call: when the harness does not reject it, the
-release runs and publishes. Use it only under auto mode and only for a release
-the user has already asked for. Under auto mode the harness rejects the
-parameter on a command that would not run sandboxed, and a rejection runs
-nothing; in any other mode the parameter is ignored, so no rejection proves
-nothing.
+The `allowed_domains` parameter on the Bash tool tests whether a call would run
+excluded, under auto mode only. A rejection there means that the exclusion
+applies, and nothing ran. No rejection means that the call ran sandboxed, where
+preflight refuses it. In any other mode the parameter is ignored, so an excluded
+call releases and publishes: do not test there, and test only a release the
+user has already asked for.
 
 The classifier also weighs whether the release is what the user asked for.
 Reached for on the agent's own initiative — mid-way through executing a task
