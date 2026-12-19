@@ -68,10 +68,9 @@ applies there was not recorded.
 
 A plugin's `bin/` is never on PATH, and no tool surface exposes it (read,
 2026-11-25). The skill tool prints `Base directory for this skill: <path>`
-when a skill loads. Reach a bundled script from that line. A script inside
-the skill directory is `<base>/<script>`, and one in the plugin's `bin/` is
-`<base>/../../bin/<name>` for the layout `skills/<skill>/`. `PLUGIN_ROOT` is
-injected into MCP server processes only.
+when a skill loads. Reach a bundled script from that line, as `one-tree.md`,
+"Reaching a bundled script", lays out; `<base>` is the skill directory.
+`PLUGIN_ROOT` is injected into MCP server processes only.
 
 ## Hooks
 
@@ -117,8 +116,7 @@ puts that file there, so plan an install step for it.
 - **Match syntax.** One anchored fnmatch glob, or a `re:` prefix for a
   full-match regex. `re:^(edit|write_file|bash)$` selects several tools.
   Tool names are Vibe's: `bash`, `read_file`, `write_file`, `edit`. A Claude
-  matcher such as `Write|Edit` never fires. These short names are for `match`;
-  stdin carries the qualified name (below).
+  matcher such as `Write|Edit` never fires.
 - **Reload.** `vibe -c` resumes the same session id and reloads
   `.vibe/hooks.toml`: a hook whose command changed between runs fires in
   its new form (probed 2026-11-26).
@@ -132,7 +130,8 @@ stdin JSON carries `cwd`, `session_id`, `transcript_path`,
 `parent_session_id`, `tool_name`, `tool_input` and `tool_status`. `session_id`
 lets a hook that writes shared state exclude its own session.
 
-`tool_name` is the qualified name: `file_system.bash`,
+`tool_name` is the qualified name, unlike the short names `match` takes:
+`file_system.bash`,
 `file_system.read_file`, `file_system.write_file`, and
 `file_system.search_replace` for `edit`. A script that compares it with `bash`
 never matches. In `tool_input`, `read_file` and `write_file` name the file
@@ -214,16 +213,15 @@ The foreign adapter contributes skills and MCP servers.
   ship the `.vibe/hooks.toml` entries instead (inferred; no live probe of a
   Claude hook inside a foreign plugin is recorded).
 - Mods: executable `.js` and `.ts` files are refused, so a mod cannot run.
-- `bin/` is not on PATH, `CLAUDE.md` is not read, and `@` imports are not
-  expanded.
+- `bin/`, `CLAUDE.md` and `@` imports behave as under "Skills" and "Context
+  files and memory".
 
 ## Not verified
 
 - The key schema of `hooks.toml` entries beyond what is named above.
-- Whether a Claude hook inside a foreign plugin runs: the adapter source
-  maps three events, the harness withholds plugin hook bindings, and no
-  probe joins them.
-- The `-` to `_` rewrite on a foreign-format tree's namespace.
+- Whether a Claude hook inside a foreign plugin runs: inferred only, see
+  "What a Claude-format tree loses" and "Hooks".
+- The `-` to `_` rewrite on a foreign-format tree's namespace ("Skills").
 - The `post_agent` row beyond `deny`, and `tool_input` rewrite at
   `post_tool`.
 - A hook notice from `system_message` as the user sees it: read in the

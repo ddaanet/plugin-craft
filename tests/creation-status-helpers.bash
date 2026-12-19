@@ -46,7 +46,6 @@ add_manifest() {
 }
 
 add_toolkit_files() { # vendored copy and the justfile import, hooks unwired
-    mkdir -p "$ROOT/plugin-dev"
     mkdir -p "$ROOT/plugin-dev/.claude-plugin"
     printf '{"name":"plugin-rig","version":"0.21.0"}\n' > "$ROOT/plugin-dev/.claude-plugin/plugin.json"
     : > "$ROOT/plugin-dev/release.just"

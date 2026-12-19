@@ -116,7 +116,7 @@ Skills reach Codex without work. 0.163.0, source plus live on 2026-12-01.
   `metadata.short-description`. Other keys, `allowed-tools` among them, are
   ignored. An optional `agents/openai.yaml` holds UI metadata.
 - **Namespace.** `<manifest name>:<skill name>`, hyphens kept: skill `commit`
-  of plugin `my-plugin` is `my-plugin:commit`. Vibe turns the hyphen into `_`.
+  of plugin `my-plugin` is `my-plugin:commit`.
 - **Invocation.** No slash spelling. The user types `$my-plugin:commit`, names
   the skill in plain text, or the model matches the description. An explicit
   mention injects the body wrapped in `<skill>` with its `<path>`.
@@ -126,12 +126,12 @@ Skills reach Codex without work. 0.163.0, source plus live on 2026-12-01.
   skill, and the catalog says to resolve `scripts/foo.py` against the expanded
   `SKILL.md`'s directory. Live: the model read the absolute `SKILL.md` path,
   then ran `sh scripts/dump.sh`. Write script calls relative to the skill
-  directory. The model's shell has no `PLUGIN_ROOT` or `CLAUDE_PLUGIN_ROOT`
-  and the plugin's `bin/` is not on PATH, so a bare helper name fails. The
-  fallback `<skill dir>/../../bin/<helper>` resolves to an existing file from
-  the catalog path; live on 2026-12-05 the model ran a helper by absolute
-  installed path. Codex prints no "base directory" line, so a fallback worded
-  around one does not map by itself.
+  directory. The fallback `<skill dir>/../../bin/<helper>` resolves to an
+  existing file from the catalog path; live on 2026-12-05 the model ran a
+  helper by absolute installed path. Codex prints no "base directory" line,
+  so a fallback worded around one does not map by itself. With no
+  `PLUGIN_ROOT` or `CLAUDE_PLUGIN_ROOT` and `bin/` off PATH, a bare helper
+  name fails (`one-tree.md`, "Reaching a bundled script").
 
 ## Hooks
 
@@ -215,8 +215,7 @@ a plugin a hook is a layer's `hooks.json` or the `[hooks]` table of its
 - **System:** `/etc/codex`, a managed layer.
 
 A plugin's own hooks come from `hooks/hooks.json` or its manifest `hooks`
-field, legacy format only. `one-tree.md` weighs these placements for a tree
-that keeps an Agent Plugins manifest.
+field, legacy format only.
 
 ### The trust gate
 
@@ -342,13 +341,13 @@ Evidence, at its real strength (live, one model):
   2026-12-14.
 
 Treat the sentence as a measured remedy with few baselines, not a proven
-mechanism. Call helpers by absolute path, since an escalated command did not
-find a bare name.
+mechanism. `SKILL.md`, "A script that writes `.git` needs to say so", carries
+the advice, including naming the helper by its path.
 
 ## Not verified
 
-- Whether the TUI's own `/clear` fires SessionStart `clear`; live only from
-  `thread/start`, the TUI path is source reading.
+- Whether the TUI's own `/clear` fires SessionStart `clear` (see "Hooks",
+  SessionStart).
 - Whether `codex queue` or a daemon-socket connection works from the agent's
   own sandboxed shell, rather than from a hook.
 - Whether a plugin hook (not a user-level one) can queue a continuation, and
@@ -363,6 +362,6 @@ find a bare name.
   despite an injected PATH, and whether a non-temporary home's aliases reach
   an escalated command.
 - Whether a model follows a `../../bin` instruction worded for another host.
-- The commit act without the escalation sentence at the TUI, and whether the
-  sentence drove the 3 of 3.
+- The commit act without the escalation sentence at the TUI (see "The
+  sandbox").
 - The public developer docs were not fetched.

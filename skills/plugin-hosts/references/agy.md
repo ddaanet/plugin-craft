@@ -45,8 +45,9 @@ Component paths are fixed relative to the plugin root (documented):
 | Tools | `bin/` | "command-line tools ... that the agent can run by name" (cl 1.3.2); see Skills for PATH |
 
 There is no `commands/` component. `agy plugin install` converts `commands/`
-into skills, in a native tree too, so a skill added for the same command
-duplicates it. A workspace copy loads no commands (live, 1.5.18, 2026-12-01).
+into skills (see "What the converter does to a Claude-format tree"), so a
+skill added for the same command duplicates it. A workspace copy loads no
+commands (live, 1.5.18, 2026-12-01).
 
 A tree carrying the Agent Plugins 1.0.0 `$schema` loads natively. The
 validator notes that it "loads as an Agent Plugins plugin while the
@@ -54,8 +55,8 @@ enable-agent-plugins-spec flag is on, and as a native plugin otherwise";
 the flag defaults to `true` in the CLI's remote config (binary). Under that
 spec agy reads `mcp.json` in place of `mcp_config.json` (cl 1.5.14). A
 plugin from another host that carries this manifest installed with
-`source: antigravity`, only its commands converted (live install into an isolated
-home, agy 1.5.18 and the follow-up of 2026-12-01, build not recorded).
+`source: antigravity` (live install into an isolated home, agy 1.5.18 and the
+follow-up of 2026-12-01, build not recorded).
 
 ## Install, update and validate
 
@@ -69,9 +70,8 @@ reports what the loader skips. Seen on a tree that shipped
 `hooks/hooks.json`, `commands/` and an agent file (help, build not
 recorded): an agent whose frontmatter has `tools: Read, Write` as a string
 instead of a list is skipped (error); `commands` is never loaded from a
-native plugin, only `install` converts them (warning); `hooks/hooks.json` is
-never loaded, since plugin hooks are read only from a root `hooks.json`
-(warning); a root `plugin.json` with no `version` draws a warning.
+native plugin (warning); `hooks/hooks.json` is never loaded (warning; see
+the component table); a root `plugin.json` with no `version` draws a warning.
 
 On a Claude-format repository root, `validate` says there is no
 `plugin.json` and that the tree "doesn't load as is": `plugin install`
@@ -333,9 +333,8 @@ A plugin script that commits inside a submodule needs to write under the
 project's `.git/modules`. agy's terminal sandbox refused it: the command
 exited 1 with `Read-only file system` on `.git/modules/<name>/index.lock`.
 The agent repeated the command with `BypassSandbox` and it exited 0, the
-commit and the staged gitlink both landing. A skill that runs such a command should
-say in its text that the command writes under `.git/modules` and may need
-the sandbox bypassed.
+commit and the staged gitlink both landing. What the skill text should say
+is in `SKILL.md`, "A script that writes `.git` needs to say so".
 
 The docs describe the sandbox as on by default (sandbox page) while the CLI
 reference gives `enableTerminalSandbox` default `false`; under it, project
@@ -346,17 +345,15 @@ disagree and the default was not measured.
 
 - Whether `SessionStart` fires after an interactive `/clear`, and in which
   conversation (agy 1.5.18; the follow-ups did not settle it).
-- Whether an installed plugin's `bin/` lands on the model's PATH; every
-  observation was a workspace-folder copy or an install with no live run.
-- The tool name a `PreToolUse` hook sees for file writes.
-- Whether `PLUGIN_DATA` is set for an installed plugin's hooks.
 - Whether `schedule`, `acp` or `stream-json` input can carry `/compact`,
   `/clear` or `/rename` into a live interactive session.
-- Invocation hooks shipped from a plugin.
 - Includes over 24,000 bytes, the 20,000-token aggregate demotion, and an
   include path that is a directory or an unreadable file.
-- Whether a local settings override of the marketplace list is honoured,
-  and what `agy plugin link` does.
-- The default of the terminal sandbox, and the 1.5.18 changelog entry (the
-  remote fetch was blocked).
-- Converted hooks running.
+- The 1.5.18 changelog entry (the remote fetch was blocked).
+- Open in the body, with the evidence there: an installed plugin's `bin/` on
+  the model's PATH (Skills); the tool name a write hook sees (Hooks, "Matcher
+  tool names"); `PLUGIN_DATA` for an installed plugin's hooks (Hooks, "cwd
+  and variables"); invocation hooks shipped from a plugin (Hooks); a local
+  override of the marketplace list and what `agy plugin link` does (Install,
+  update and validate); the terminal sandbox default (The terminal sandbox);
+  converted hooks running (What the converter does to a Claude-format tree).
