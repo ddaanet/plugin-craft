@@ -72,8 +72,11 @@ where the step text says otherwise.
   then `/reload-plugins`, is a shell act.
 - **`toolkit`** — a shell act: the install block, or, when vendored
   but unwired, `bash plugin-dev/install.sh` for the justfile import and
-  the marketplace add and `claude plugin install plugin-rig@ddaanet --scope project` for the hooks. Then commit `plugin-dev`, `justfile` and
-  `.claude/settings.json`. The probe does not check that commit.
+  `claude plugin install plugin-rig@ddaanet --scope project` for the hooks. If
+  the install fails because the `ddaanet` marketplace is not registered,
+  `claude plugin marketplace add ddaanet/plugins` comes first. Then commit
+  `plugin-dev`, `justfile` and `.claude/settings.json`. The probe does not
+  check that commit.
 - **`recipes`** — `precommit` and `prerelease` defined, `precommit` depending
   on `check-refs`, and `just --list` compiling. Add checks to `precommit` that
   suit the plugin's languages. Without `just` on PATH the probe reports `warn`
@@ -116,10 +119,11 @@ The probe deliberately leaves `MARKETPLACE_DIR`, the
 `sandbox.excludedCommands` entries for `just release *` and
 `just resume-release *`, and the release itself unchecked: the release
 preflight refuses each before anything public and names the fix. The first
-release is the README's Conventions and a bare `just release`, with no bump
-argument. A release on the agent's own initiative risks a classifier denial, so
-wait for my human partner to name it, and use `toolkit-release` if it goes
-wrong. Code that looks stale after an edit is `verifying-plugin-changes`.
+release is the README's Conventions, `cd <repository root> && just release`
+with no bump argument and nothing else in the call. A release on the agent's
+own initiative risks a classifier denial, so wait for my human partner to name
+it, and use `toolkit-release` if it goes wrong. Code that looks stale after an
+edit is `verifying-plugin-changes`.
 
 A plugin option written to `settings.json` is rejected as an unrecognized
 field unless nested under `pluginConfigs`; the slot and the install-abort

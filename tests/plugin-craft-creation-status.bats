@@ -100,7 +100,8 @@ load creation-status-helpers
     commit_all
     probe
     [ "$status" -eq 1 ]
-    assert_next toolkit shell "claude plugin marketplace add ddaanet/plugins && claude plugin install plugin-rig@ddaanet --scope project"
+    assert_next toolkit shell "claude plugin install plugin-rig@ddaanet --scope project"
+    [[ "$(next_field 4)" != *"marketplace add"* ]] || false
     [[ "$(next_field 4)" == "cd '$ROOT' && "* ]]
 }
 
@@ -123,7 +124,8 @@ load creation-status-helpers
     [ "$status" -eq 1 ]
     assert_status missing toolkit
     [[ "$output" == *"does not enable plugin-rig@ddaanet"* ]]
-    assert_next toolkit shell "claude plugin marketplace add ddaanet/plugins && claude plugin install plugin-rig@ddaanet --scope project"
+    assert_next toolkit shell "claude plugin install plugin-rig@ddaanet --scope project"
+    [[ "$(next_field 4)" != *"marketplace add"* ]] || false
 }
 
 @test "settings without enabledPlugins: not wired" {
@@ -143,6 +145,7 @@ load creation-status-helpers
     probe
     [ "$status" -eq 0 ]
     assert_status ok toolkit
+    [[ "$output" == *"vendored, imported in justfile, and plugin-rig@ddaanet enabled in .claude/settings.json"* ]] || false
 }
 
 @test "justfile import commented out: toolkit is not ok" {
