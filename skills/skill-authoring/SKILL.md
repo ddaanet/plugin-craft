@@ -135,12 +135,26 @@ denial costs one turn, have the agent make the call directly.
 
 ## Bundled scripts
 
-A skill body reaches a script bundled in its plugin by bare name from the
-plugin's `bin/`, uniquely named: `CLAUDE_PLUGIN_ROOT` is unset in the agent's
-Bash tool, and every enabled plugin's `bin/` is on PATH. Details, with the
-dated probes behind them, are in `references/bundled-scripts.md`:
+In Claude Code, a skill body reaches a script bundled in its plugin by bare
+name from the plugin's `bin/`, uniquely named: every enabled plugin's `bin/` is
+on PATH, and that route does not depend on the substitution. The variable
+`CLAUDE_PLUGIN_ROOT` is unset in the agent's Bash tool, but the dollar-brace
+spelling of it is substituted as text when a body loads (probed once, on CC
+2.1.352 via `--plugin-dir`), so a body that writes that spelling shows a cache
+path, not the name. For a plugin that also targets another host, load
+`plugin-craft:plugin-hosts`. Details, with the dated probes behind them, are in
+`references/bundled-scripts.md`:
 
 - **Holding a script a skill must run, a cross-plugin call, or a path to a
   sibling skill** → the PATH findings and the canonical `bin/` pattern.
 - **Holding a script that needs the project root** → its "Locating the project
   root" section: no sanctioned way, so a hook resolves it and hands it over.
+
+### Which stream a script's output goes on
+
+Ask whether the script's output can be piped. If a pipe or a `$(...)` reads
+its stdout, keep that stream for the data and put diagnostics on stderr; a
+hook's stdout JSON is this case. If nothing reads it and an agent runs it for
+its report, put everything on stdout. The agent sees both streams of its Bash
+call, so stderr loses nothing, but a report on stderr suggests an error
+stream where there is none.

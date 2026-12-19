@@ -21,9 +21,14 @@ probe (`… is not writable`), whose message names the fix. Unsandboxed,
 `just resume-release` completes a release that stopped after its public steps
 and is idempotent.
 
-The fix is the `sandbox.excludedCommands` entries and the bare call described
-in `plugin-dev/README.md`. An entry sets the unsandboxing flag on the call
-unconditionally. It does **not** auto-approve: an excluded command still goes
+The fix is the `sandbox.excludedCommands` entries and the call form
+`plugin-dev/README.md` prescribes in its Conventions: `cd <repository root> &&
+just release …`, with nothing else in the call. The entry covers that call only
+when the path is absolute, unquoted and already the current directory: from
+anywhere else it stays sandboxed and preflight refuses it. A root containing a
+space is released from the `!` prompt. Without the `cd`, a subagent's call
+releases whichever repository the main session is in. An entry sets the
+unsandboxing flag on the call it covers unconditionally. It does **not** auto-approve: an excluded command still goes
 through full permission validation. What it buys is that the exclusion is
 static, so nothing depends on an agent choosing to pass an override flag.
 
@@ -31,11 +36,16 @@ What the README does not carry. Under auto mode,
 `cd <plugin root> && just release; echo …` with `dangerouslyDisableSandbox`
 was denied as a safety-bypass flag although the user had named the release, and
 nothing started; the bare `just release` ran to completion, marketplace push
-included (Claude Code 2.1.296, one run, 2026-10-15). To check whether a call
-will run excluded, add the Bash tool's `allowed_domains` parameter: under auto
-mode the harness rejects it on a command that would not run sandboxed, and a
-rejection runs nothing; in any other mode the parameter is ignored, so no
-rejection proves nothing.
+included (Claude Code 2.1.296, one run, 2026-10-15). The denied call also
+carried a trailing `; echo` and the flag, neither of which the README's form
+has; which of the differences drew the denial was not isolated.
+
+The `allowed_domains` parameter on the Bash tool tests whether a call would run
+excluded, under auto mode only. A rejection there means that the exclusion
+applies, and nothing ran. No rejection means that the call ran sandboxed, where
+preflight refuses it. In any other mode the parameter is ignored, so an excluded
+call releases and publishes: do not test there, and test only a release the
+user has already asked for.
 
 The classifier also weighs whether the release is what the user asked for.
 Reached for on the agent's own initiative — mid-way through executing a task
@@ -83,12 +93,16 @@ tree or the toolkit.
 The refusal prints the dirty paths and the exclusions it actually applied — for
 the plugin repo and for `MARKETPLACE_DIR` alike, the latter with what a dirty
 marketplace repo means for a run that already got that far — so read it rather
-than reconstructing the rule. From toolkit 0.11.0 the only exemption is a
-gitlore memory submodule. Any other tracked path that differs from HEAD, staged
-or not, refuses the release, `.claude/settings.json` included: the release
-commit takes the whole index, so the check keeps everything but the version
-bump and the memory gitlink out of it. Commit or stash such a change first;
-untracked and gitignored files are not checked.
+than reconstructing the rule. From toolkit 0.11.0 a gitlore memory submodule is
+exempt. From 0.17.1 the plugin repo also exempts the root `TASK.md` and
+`TODO.md`, and the release commit takes them as they are on disk, a deletion
+included, and an untracked one git does not ignore: leave a handoff written
+before `just release` in the tree. An
+unmerged one refuses, and a first release or `--resume` makes no commit, so
+neither carries them. The marketplace repo has no such exemption. Any other
+tracked path that differs from HEAD, staged or not, refuses the release,
+`.claude/settings.json` included; other untracked and gitignored files are not
+checked.
 
 ## Check `just --list` after a subtree pull
 

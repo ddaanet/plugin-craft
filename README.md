@@ -1,10 +1,11 @@
 # plugin-craft
 
 Building on the Claude Code harness: setting up a plugin repository, authoring
-and debugging hooks, writing skills, reading session transcripts, and verifying
-that the plugin code actually running is the code you just edited.
+and debugging hooks, writing skills, reading session transcripts, integrating a
+plugin with other agent hosts, and verifying that the plugin code actually
+running is the code you just edited.
 
-Six skills and one small hook (below), each firing on a moment you are already
+Seven skills and one small hook (below), each firing on a moment you are already
 in rather than on a topic word you have to think to type. They were cut from a
 shared memory tier because recall delivers only the first 4KB of a fact and
 stops — most of each body was unreachable by the mechanism meant to reach it. A
@@ -69,6 +70,14 @@ several entries, where sub-agent transcripts live, how slash commands and
 skills are recorded, the guards a line-by-line reader needs, and finding a
 transcript by session id. A symptom table routes a 0% batching count, a token
 reading far too high after a compaction or a `jq` exit 5 to its cause.
+
+**`plugin-hosts`** — integrating a plugin with Mistral Vibe, OpenAI Codex CLI
+and agy (Google Antigravity CLI): a side-by-side table of what each host gives
+a plugin, and a symptom table for the silent failures, such as a manifest read
+as another format or a hook that runs and does nothing. Behind it sit one
+reference per host, one on shipping a single tree to several hosts, and one on
+probing a host without touching the real install. Every fact names the host
+version it was checked on.
 
 ## The hook
 
