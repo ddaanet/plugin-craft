@@ -1,6 +1,6 @@
 ---
 name: plugin-hosts
-description: "What each agent host beyond Claude Code gives a plugin, and how to integrate with it well: Mistral Vibe, OpenAI Codex CLI and agy (Google Antigravity CLI) — manifests and which one wins, catalogs and install, skill names, reaching bundled scripts, hook events and output shapes, context files, sandbox limits, driving a session. Use when adding a host to a plugin, when a host does not detect a manifest or loads the plugin as another format, when a hook is ignored or runs and does nothing on one of these hosts, when a skill's script or sibling skill is not found there, and before probing a plugin live on one. Not for calling Codex from Claude Code, nor for Claude Code's own hooks, which are `plugin-craft:hook-authoring`."
+description: "What each agent host beyond Claude Code gives a plugin, and how to integrate with it well: Mistral Vibe, OpenAI Codex CLI and agy (Google Antigravity CLI). Use when adding a host to a plugin, when a host does not detect a manifest or loads the plugin as another format, when a hook is ignored or runs and does nothing on one of these hosts, when a skill's script or sibling skill is not found there, and before probing a plugin live on one. Not for calling Codex from Claude Code, nor for Claude Code's own hooks, which are `plugin-craft:hook-authoring`."
 ---
 
 # Plugin hosts
