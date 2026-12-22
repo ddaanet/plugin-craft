@@ -84,12 +84,11 @@ this resolves the nearest ancestor that still exists and appends the rest:
 ```sh
 node -e '
 const fs = require("fs"), path = require("path");
-let dir = path.resolve(process.argv[1]), rest = "";
-for (;;) {
-  try { dir = fs.realpathSync(dir); break; }
-  catch { rest = path.join(path.basename(dir), rest); dir = path.dirname(dir); }
-}
-process.stdout.write(path.join(dir, rest).normalize("NFC").replace(/[^a-zA-Z0-9]/g, "-"));
+const real = p => {
+  try { return fs.realpathSync(p); }
+  catch { return path.join(real(path.dirname(p)), path.basename(p)); }
+};
+process.stdout.write(real(path.resolve(process.argv[1])).normalize("NFC").replace(/[^a-zA-Z0-9]/g, "-"));
 ' "$abs_path"
 ```
 
