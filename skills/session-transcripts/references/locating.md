@@ -93,8 +93,8 @@ process.stdout.write(path.join(dir, rest).normalize("NFC").replace(/[^a-zA-Z0-9]
 ' "$abs_path"
 ```
 
-If the deleted path was itself a symlink, its target is gone with it: search by
-session id instead.
+A symlink in the path that is deleted or dangling is not followed: the output
+then carries the link's own path, where Claude Code used its target's.
 
 A hand-rolled `rstrip("/").replace("/", "-")` is incomplete: it misses any
 directory whose path held `.`, `_`, a space or another non-alphanumeric.
