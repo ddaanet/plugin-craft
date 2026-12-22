@@ -78,11 +78,22 @@ printf '%s' "$abs_path" | LC_ALL=C sed 's/[^A-Za-z0-9]/-/g'
 ```
 
 For any path, apply the bundle's own steps in node (again not the over-200
-fallback):
+fallback). A deleted directory, such as a removed worktree, has no realpath, so
+this resolves the nearest ancestor that still exists and appends the rest:
 
 ```sh
-node -e 'process.stdout.write(require("fs").realpathSync(process.argv[1]).normalize("NFC").replace(/[^a-zA-Z0-9]/g, "-"))' "$abs_path"
+node -e '
+const fs = require("fs"), path = require("path");
+const real = p => {
+  try { return fs.realpathSync(p); }
+  catch { return path.join(real(path.dirname(p)), path.basename(p)); }
+};
+process.stdout.write(real(path.resolve(process.argv[1])).normalize("NFC").replace(/[^a-zA-Z0-9]/g, "-"));
+' "$abs_path"
 ```
+
+A symlink in the path that is deleted or dangling is not followed: the output
+then carries the link's own path, where Claude Code used its target's.
 
 A hand-rolled `rstrip("/").replace("/", "-")` is incomplete: it misses any
 directory whose path held `.`, `_`, a space or another non-alphanumeric.
